@@ -665,6 +665,111 @@
             display: inline-block;
         }
 
+        /* Music control button */
+        .music-control {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 107, 157, 0.5);
+            z-index: 10001;
+            transition: all 0.3s ease;
+            animation: musicPulse 2s infinite;
+        }
+
+        .music-control:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(255, 107, 157, 0.7);
+        }
+
+        .music-control.playing {
+            animation: musicPulse 0.5s infinite, rotate 3s linear infinite;
+        }
+
+        @keyframes musicPulse {
+            0%, 100% {
+                box-shadow: 0 5px 20px rgba(255, 107, 157, 0.5);
+            }
+            50% {
+                box-shadow: 0 5px 30px rgba(255, 107, 157, 0.8);
+            }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .music-icon {
+            font-size: 28px;
+            color: white;
+        }
+
+        /* Welcome overlay */
+        .welcome-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .welcome-content {
+            background: white;
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 500px;
+            animation: modalPop 0.5s ease-out;
+        }
+
+        .welcome-content h2 {
+            color: #ff1493;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .welcome-content p {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.4em;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4);
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 157, 0.6);
+        }
+
         .video-wrapper {
             display: flex;
             justify-content: center;
@@ -695,6 +800,26 @@
     </style>
 </head>
 <body>
+    <!-- Welcome Overlay -->
+    <div class="welcome-overlay" id="welcomeOverlay">
+        <div class="welcome-content">
+            <h2>💕 Chào Em! 💕</h2>
+            <p>Bật nhạc để trải nghiệm tốt nhất nhé! 🎵</p>
+            <p style="font-size: 1em; color: #666;">Anh đã chuẩn bị một điều đặc biệt dành riêng cho em, Hãy xem thật kỹ nhé! ❤️</p>
+            <button class="start-button" onclick="startExperience()">Chọn Vào Đây Nè! 🚀</button>
+        </div>
+    </div>
+
+    <!-- Background Music -->
+    <audio id="bgMusic" loop>
+        <source src="background_music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Music Control Button -->
+    <div class="music-control" id="musicControl" onclick="toggleMusic()">
+        <div class="music-icon">🎵</div>
+    </div>
+
     <div class="video-wrapper">
         <video class="dam_cuoi" autoplay muted loop playsinline>
             <source src="videos/dam_cuoi.mp4" type="video/mp4">
@@ -1172,6 +1297,43 @@
             }
         `;
         document.head.appendChild(burstStyle);
+
+        // Music Control Functions
+        const bgMusic = document.getElementById('bgMusic');
+        const musicControl = document.getElementById('musicControl');
+        let isPlaying = false;
+
+        // Start experience with music
+        function startExperience() {
+            const overlay = document.getElementById('welcomeOverlay');
+            overlay.style.display = 'none';
+            
+            // Try to play music
+            bgMusic.play().then(() => {
+                isPlaying = true;
+                musicControl.classList.add('playing');
+            }).catch(err => {
+                console.log('Autoplay prevented:', err);
+                // Music will be played when user clicks
+            });
+        }
+
+        // Toggle music on/off
+        function toggleMusic() {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicControl.classList.remove('playing');
+                musicControl.querySelector('.music-icon').textContent = '🔇';
+            } else {
+                bgMusic.play().then(() => {
+                    musicControl.classList.add('playing');
+                    musicControl.querySelector('.music-icon').textContent = '🎵';
+                }).catch(err => {
+                    console.log('Play failed:', err);
+                });
+            }
+            isPlaying = !isPlaying;
+        }
     </script>
 </body>
 </html>
